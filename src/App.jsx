@@ -21,15 +21,7 @@ const activePlayer = (gameLogs) => {
   return currentPlayer;
 };
 
-function App() {
-  const [gameLogs, setGameLogs] = useState([]);
-  const { message, showMessage, clearMessage } = useFlashMessage();
-  const [playerNames, setPlayerNames] = useState({
-    X: "Player 1",
-    O: "Player 2",
-  });
-  activePlayer(gameLogs);
-
+const deriveGameState = (gameLogs) => {
   const gameState = gameSquares.map((row) => [...row]);
 
   gameLogs.forEach((element) => {
@@ -37,7 +29,10 @@ function App() {
     const { row, col } = square;
     gameState[row][col] = player;
   });
+  return gameState;
+};
 
+const dervieWinner = (gameState) => {
   let winner = null;
   const isDraw = gameLogs.length === 9 && !winner;
 
@@ -58,6 +53,22 @@ function App() {
       break;
     }
   }
+  return { winner, isDraw };
+};
+
+function App() {
+  const [gameLogs, setGameLogs] = useState([]);
+  const { message, showMessage, clearMessage } = useFlashMessage();
+  const [playerNames, setPlayerNames] = useState({
+    X: "Player 1",
+    O: "Player 2",
+  });
+  
+  activePlayer(gameLogs);
+
+  const gameState = deriveGameState(gameLogs);
+
+  const { winner, isDraw } = dervieWinner(gameState);
 
   const handleSelectSquare = (rowIndex, colIndex) => {
     setGameLogs((prevLogs) => {
